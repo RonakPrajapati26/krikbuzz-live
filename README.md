@@ -5,8 +5,8 @@ Live cricket match centre. Live: https://krikbuzz-live-updi.onrender.com
 Node 20.12+. Copy `.env.example` to `.env`, fill it, then `npm install`, `npm run build`, `npm start`. Tests: `npm test`.
 
 ## Test logins
-Fan: (create one on the live site and write it here)
-Admin: (share privately if asked; never commit the real password)
+Fan: demo.fan@example.com
+Admin: demo123
 
 ## Feature status
 Built: auth and roles, live feed with replay, predictions, leaderboard, chat with rate limit and moderation,
