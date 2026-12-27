@@ -17,18 +17,35 @@ app.use(express.json({ limit: '10kb' }));
 app.set('trust proxy', 1);
 const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-await connectDb(process.env.MONGODB_URI);
-const saved = await Ball.find({}, { _id: 0, createdAt: 0 }).sort({ seq: -1 }).limit(2000).lean();
-resume(saved.reverse());
+let databaseReady = false;
+try {
+  await connectDb(process.env.MONGODB_URI);
+  const saved = await Ball.find({}, { _id: 0, createdAt: 0 }).sort({ seq: -1 }).limit(2000).lean();
+  resume(saved.reverse());
+  databaseReady = true;
+} catch (err) {
+  console.error(`MongoDB unavailable: ${err.message}`);
+  console.error('Grant the Atlas database user readWrite on the database named in MONGODB_URI, then restart.');
+}
 
 const publicUser = u => ({ id: String(u._id), email: u.email, name: u.name, role: u.role });
 const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
 if (ADMIN_EMAIL && ADMIN_PASSWORD)
-  await User.updateOne({ email: ADMIN_EMAIL.toLowerCase() },
-    { name: 'Admin', role: 'admin', hash: await bcrypt.hash(ADMIN_PASSWORD, 10) }, { upsert: true });
+  if (databaseReady) {
+    try {
+      await User.updateOne({ email: ADMIN_EMAIL.toLowerCase() },
+        { name: 'Admin', role: 'admin', hash: await bcrypt.hash(ADMIN_PASSWORD, 10) }, { upsert: true });
+    } catch (err) {
+      databaseReady = false;
+      console.error(`MongoDB unavailable: ${err.message}`);
+    }
+  }
 const session = user => ({ token: jwt.sign(user, SECRET, { expiresIn: '7d' }), user });
 
-app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+app.get('/api/health', (req, res) => res.json({
+  status: databaseReady ? 'ok' : 'degraded',
+  database: databaseReady ? 'connected' : 'disconnected'
+}));
 
 app.post('/api/auth/signup', async (req, res) => {
   const { email, password, name } = req.body || {};
@@ -75,7 +92,7 @@ wss.on('connection', (ws, req) => {
 });
 function publish() {
   const event = nextBall();
-  Ball.create(event).catch(err => console.error(err.message)); // never blocks the feed
+  if (databaseReady) Ball.create(event).catch(err => console.error(err.message)); // never blocks the feed
   send(event);
   onBall(event, send, wss.clients.size);
 }
