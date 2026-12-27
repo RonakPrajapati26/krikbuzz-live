@@ -15,9 +15,5 @@ POST /api/matches/:id/predictions {innings,over,bucket: "0-5"|"6-10"|"11+"}
 GET /api/matches/:id/leaderboard; POST /api/matches/:id/chat {text}; POST /api/matches/:id/ask {question} -> {answer}
 POST /api/matches/:id/simulate (admin only)
 
-## Status (update after every session)
-Written, not yet run: health, signup/login/roles, simulator, balls API, WS replay, simulate, scoreboard and feed.
-Pending, in order: MongoDB for users/balls; login UI; predictions (lock at over start, one per fan per over,
-10 exact / 3 adjacent) and leaderboard; chat (5 per 10s, AI moderation, 422); AI commentary (never blocks
-feed, template fallback); ask (only stored data, refuse the rest); loading/error states and accessibility;
-tests; 50-client test; README.md (setup, test logins, feature status, AI usage log); ARCHITECTURE.md.
+## Status
+All mandatory features written. Next: live testing with MongoDB and Groq, 50-client check, fixes. See README.md.

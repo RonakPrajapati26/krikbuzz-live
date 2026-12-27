@@ -14,3 +14,14 @@ ul,ol{list-style:none}
 .big{background:var(--flood);color:var(--night)}.out{background:var(--leather);color:#fff}
 .feed li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .feed span{color:#aab6d8;min-width:36px}
+.auth{display:grid;gap:12px;margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:12px}
+.auth label{display:grid;gap:4px}
+input,button{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line)}
+input{background:var(--panel);color:var(--chalk)}
+button{background:var(--flood);color:var(--night);font-weight:600;cursor:pointer}
+button.link{background:none;color:var(--chalk);border:0;text-decoration:underline}
+:focus-visible{outline:2px solid var(--flood);outline-offset:2px}
+.who{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.panel{margin:16px 0;padding:16px;background:var(--panel);border-radius:12px;display:grid;gap:10px}
+.panel ol{list-style:decimal inside}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.row>button{flex:0 1 auto;min-width:72px}
+.panel input{background:var(--night)}.chat{max-height:200px;overflow:auto;overflow-wrap:anywhere}
